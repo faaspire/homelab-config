@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # 1. Uptime Kuma (Monitoring)
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    ports:
+      - "3001:3001"
+    volumes:
+      - /opt/uptime-kuma:/app/data
+    restart: unless-stopped
+
+  # 2. Nginx (Web Server)
+  web-nginx:
+    image: nginx:latest
+    container_name: web-nginx
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  # 3. Watchtower (Auto-updater)
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - WATCHTOWER_POLL_INTERVAL=3600
+      - WATCHTOWER_CLEANUP=true
+    restart: unless-stopped
+
+    adguard-home:
+    image: adguard/adguardhome:latest
+    container_name: adguard-home
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "3000:3000/tcp"
+    volumes:
+      - /opt/adguard/work:/opt/adguardhome/work
+      - /opt/adguard/conf:/opt/adguardhome/conf
+    restart: unless-stopped
+
+    #
